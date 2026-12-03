@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff4f6">
+  <title>A Little Something for Avi ♡</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+    :root{--ink:#493b4a;--muted:#887987;--rose:#d887a1;--deep:#a95e7c;--cream:#fffaf7;--line:#f0dce3}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:radial-gradient(circle at 12% 8%,#ffe8ef 0,transparent 28%),radial-gradient(circle at 90% 35%,#eee9ff 0,transparent 26%),var(--cream);overflow-x:hidden}
+    .wrap{width:min(1040px,92%);margin:auto}
+    nav{display:flex;justify-content:space-between;align-items:center;padding:24px 0;color:var(--muted);font-size:.9rem}
+    .brand{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--deep)}
+    .music{border:1px solid var(--line);background:#ffffffc9;border-radius:999px;padding:10px 15px;color:var(--deep);cursor:pointer;font:600 .85rem 'DM Sans';box-shadow:0 8px 25px #b8758c12}
+    .hero{min-height:76vh;display:grid;place-items:center;text-align:center;position:relative;padding:50px 0 75px}
+    .eyebrow{letter-spacing:.22em;text-transform:uppercase;color:var(--deep);font-size:.72rem;font-weight:700}
+    h1{font:600 clamp(3.2rem,10vw,7rem)/1.02 'Playfair Display',serif;margin:18px 0;color:#604657}
+    h1 span{color:var(--rose);font-style:italic}
+    .intro{max-width:570px;margin:0 auto;color:var(--muted);font-size:1.08rem;line-height:1.85}
+    .cta{display:inline-block;margin-top:28px;background:var(--deep);color:white;text-decoration:none;border-radius:999px;padding:14px 24px;box-shadow:0 12px 30px #a95e7c38;transition:.2s}
+    .cta:hover{transform:translateY(-3px);background:#914b69}
+    .spark{position:absolute;color:#d88ca6;opacity:.6;font-size:24px;animation:float 5s ease-in-out infinite}
+    .s1{left:10%;top:25%}.s2{right:12%;top:30%;animation-delay:1s}.s3{left:18%;bottom:18%;animation-delay:2s}.s4{right:17%;bottom:15%;animation-delay:1.5s}
+    @keyframes float{50%{transform:translateY(-15px) rotate(12deg)}}
+    section{padding:62px 0}
+    .section-head{text-align:center;margin-bottom:30px}
+    h2{font:600 clamp(2rem,5vw,3rem) 'Playfair Display',serif;margin:10px 0}
+    .sub{color:var(--muted);line-height:1.7}
+    .note-card{max-width:760px;margin:auto;background:#ffffffc9;border:1px solid #f3e3e8;border-radius:28px;padding:clamp(25px,6vw,52px);box-shadow:0 20px 70px #8b5a7012;position:relative}
+    .note-card p{font:1.05rem/2 'DM Sans',sans-serif;color:#756475;margin:0}
+    .note-card .sign{font:italic 1.5rem 'Playfair Display';color:var(--deep);margin-top:24px}
+    .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .tile{background:#ffffffb8;border:1px solid var(--line);border-radius:22px;padding:24px;min-height:170px}
+    .tile .emoji{font-size:1.7rem}.tile h3{font:600 1.2rem 'Playfair Display';margin:14px 0 8px}.tile p{color:var(--muted);line-height:1.7;font-size:.93rem;margin:0}
+    .surprise{text-align:center;background:linear-gradient(135deg,#fff0f4,#f5f0ff);border:1px solid var(--line);border-radius:28px;padding:42px 22px}
+    .surprise button{border:0;background:var(--deep);color:white;border-radius:999px;padding:14px 24px;font:600 .95rem 'DM Sans';cursor:pointer;margin-top:15px}
+    #hiddenNote{max-width:570px;margin:22px auto 0;color:#765a6d;line-height:1.9;display:none}
+    #hiddenNote.show{display:block;animation:appear .5s ease}
+    @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    footer{text-align:center;padding:42px 0 55px;color:#a18d9b;font-size:.82rem}
+    .music-status{font-size:.75rem;color:var(--muted);margin-top:9px;min-height:18px}
+    #player{position:fixed;width:1px;height:1px;opacity:.01;pointer-events:none;bottom:0;left:0}
+
+    .gallery-tools{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0}
+    .upload-label{display:inline-flex;align-items:center;gap:8px;background:var(--deep);color:white;border-radius:999px;padding:13px 20px;cursor:pointer;font:600 .9rem 'DM Sans';box-shadow:0 10px 25px #a95e7c25}
+    .upload-label:hover{background:#914b69}
+    .clear-photos{border:1px solid var(--line);background:#fff;color:var(--deep);border-radius:999px;padding:12px 18px;cursor:pointer;font:600 .88rem 'DM Sans'}
+    #photoInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+    .photo-card{position:relative;overflow:hidden;border-radius:18px;background:#fff;border:1px solid var(--line);aspect-ratio:1/1;box-shadow:0 10px 30px #8b5a7010}
+    .photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-card button{position:absolute;top:9px;right:9px;border:0;border-radius:50%;width:32px;height:32px;background:#fffE;color:#8d4c68;font-size:18px;cursor:pointer}
+    .empty-gallery{text-align:center;padding:30px 18px;color:var(--muted);border:1px dashed #dfbdca;border-radius:20px;background:#ffffff80;line-height:1.8}
+    .gallery-note{max-width:650px;margin:14px auto 0;text-align:center;color:var(--muted);font-size:.82rem;line-height:1.6}
+
+    @media(max-width:700px){.tiles{grid-template-columns:1fr}.hero{min-height:70vh}.tile{min-height:unset}nav{padding:18px 0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">a little something ♡</div>
+      <button class="music" id="musicBtn" type="button">♫ Play our song</button>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <div class="spark s1">✦</div><div class="spark s2">♡</div><div class="spark s3">✧</div><div class="spark s4">♡</div>
+        <div>
+          <div class="eyebrow">A tiny corner of the internet</div>
+          <h1>Hey, <span>Avi.</span></h1>
+          <p class="intro">Some people make ordinary days feel a little brighter. This is just a small reminder that your presence is appreciated more than words sometimes manage to say.</p>
+          <a class="cta" href="#note">A little note for you ↓</a>
+          <div class="music-status" id="musicStatus">A song is waiting whenever you're ready.</div>
+        </div>
+      </header>
+
+      <section id="note">
+        <div class="section-head">
+          <div class="eyebrow">A few words</div>
+          <h2>For the lovely human you are</h2>
+          <p class="sub">No big occasion. No complicated reason. Just because.</p>
+        </div>
+        <article class="note-card">
+          <p>Hi Avi,<br><br>
+          I hope you never forget how special you are in your own way. Your smile, your little ways, the conversations, the laughs, and even the simplest moments can leave a beautiful mark.<br><br>
+          Life gets busy, days get strange, and not everything always needs to be explained. But kindness, laughter, and genuine connections are worth appreciating. So here's a little reminder: you matter, you are appreciated, and I hope life keeps giving you reasons to smile.<br><br>
+          Keep being wonderfully you. ♡</p>
+          <div class="sign">— Someone who appreciates you</div>
+        </article>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="eyebrow">The little things</div>
+          <h2>Things worth keeping close</h2>
+          <p class="sub">Because sometimes the smallest things mean the most.</p>
+        </div>
+        <div class="tiles">
+          <article class="tile"><div class="emoji">☀️</div><h3>Good energy</h3><p>That feeling when someone's presence makes a day just a little lighter.</p></article>
+          <article class="tile"><div class="emoji">🌷</div><h3>Little moments</h3><p>Random conversations, unexpected laughs, and memories that sneak up and make you smile.</p></article>
+          <article class="tile"><div class="emoji">✨</div><h3>Being yourself</h3><p>No need to be anyone else. The world already has one Avi, and that's pretty lovely.</p></article>
+        </div>
+      </section>
+
+
+      <section id="gallery">
+        <div class="section-head">
+          <div class="eyebrow">Your own little space</div>
+          <h2>Avi's Little Gallery 📸</h2>
+          <p class="sub">A private place for favourite smiles, memories and moments.</p>
+        </div>
+
+        <div class="note-card" style="max-width:620px;margin-bottom:24px">
+          <div id="authPanel">
+            <h3 style="font:600 1.35rem 'Playfair Display';margin:0 0 8px">Sign in to your shared gallery</h3>
+            <p style="font-size:.9rem;line-height:1.7;margin-bottom:18px">Only the two approved email accounts can access these pictures.</p>
+            <label for="galleryEmail" style="display:block;font-size:.85rem;margin:10px 0 6px">Email address</label>
+            <input id="galleryEmail" type="email" autocomplete="username" placeholder="you@example.com" style="width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff">
+            <label for="galleryPassword" style="display:block;font-size:.85rem;margin:14px 0 6px">Password</label>
+            <input id="galleryPassword" type="password" autocomplete="current-password" placeholder="Your password" style="width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff">
+            <div class="gallery-tools" style="justify-content:flex-start;margin-bottom:8px">
+              <button class="cta" id="signInBtn" type="button" style="border:0;margin:0;cursor:pointer">Sign in</button>
+              <button class="clear-photos" id="signUpBtn" type="button">Create account</button>
+            </div>
+            <p id="authMessage" role="status" style="font-size:.85rem;color:var(--deep);line-height:1.6;margin:8px 0 0"></p>
+          </div>
+          <div id="signedInPanel" style="display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <div>
+                <strong id="signedInEmail"></strong>
+                <p style="font-size:.85rem;color:var(--muted);margin:5px 0 0">You're viewing the shared gallery.</p>
+              </div>
+              <button class="clear-photos" id="signOutBtn" type="button">Sign out</button>
+            </div>
+            <div class="gallery-tools" style="justify-content:flex-start;margin-bottom:8px">
+              <label class="upload-label" for="photoInput">＋ Add your pictures</label>
+              <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+            </div>
+            <p id="uploadMessage" role="status" style="font-size:.85rem;color:var(--deep);line-height:1.6;margin:8px 0 0"></p>
+          </div>
+        </div>
+        <div id="photoGallery" class="gallery-grid" aria-live="polite">
+          <div class="empty-gallery" style="grid-column:1/-1">🔒<br>Sign in to see the shared photos.</div>
+        </div>
+        <p class="gallery-note">Photos are stored in a private Supabase bucket. Only the two approved accounts can view, upload or delete them.</p>
+      </section>
+      <section>
+        <div class="surprise">
+          <div class="eyebrow">One last thing</div>
+          <h2>A tiny surprise</h2>
+          <p class="sub">There's a little message tucked away here. Tap when you're ready.</p>
+          <button id="surpriseBtn" type="button">Open your little surprise ♡</button>
+          <p id="hiddenNote">If this page made you smile, then it has already done what it came here to do. Never underestimate the happiness you bring just by being you. 🌸</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>Made with a little thought, a little warmth, and lots of appreciation. ♡</footer>
+  </div>
+
+  <iframe id="player" title="Bruno Mars — Count on Me" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const musicBtn = document.getElementById('musicBtn');
+    const musicStatus = document.getElementById('musicStatus');
+    const player = document.getElementById('player');
+    let playing = false;
+    musicBtn.addEventListener('click', () => {
+      if (!playing) {
+        player.src = 'https://www.youtube-nocookie.com/embed/6k8cpUkKK4c?autoplay=1&loop=1&playlist=6k8cpUkKK4c';
+        musicBtn.textContent = '♫ Music is playing';
+        musicStatus.textContent = 'Now playing: “Count on Me” — Bruno Mars';
+        playing = true;
+      } else {
+        player.src = '';
+        musicBtn.textContent = '♫ Play our song';
+        musicStatus.textContent = 'The music is paused. Tap whenever you want it back.';
+        playing = false;
+      }
+    });
+
+
+    // Add your Supabase Project URL and publishable (or legacy anon) key here.
+    // Never put a service_role / secret key in this public website.
+    const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+    const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const BUCKET = 'avi-private-gallery';
+
+    const authPanel = document.getElementById('authPanel');
+    const signedInPanel = document.getElementById('signedInPanel');
+    const authMessage = document.getElementById('authMessage');
+    const uploadMessage = document.getElementById('uploadMessage');
+    const photoInput = document.getElementById('photoInput');
+    const photoGallery = document.getElementById('photoGallery');
+    const signInBtn = document.getElementById('signInBtn');
+    const signUpBtn = document.getElementById('signUpBtn');
+    const signOutBtn = document.getElementById('signOutBtn');
+    let supabaseClient = null;
+
+    function showGalleryMessage(message) {
+      photoGallery.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'empty-gallery';
+      box.style.gridColumn = '1/-1';
+      box.textContent = message;
+      photoGallery.appendChild(box);
+    }
+    function setAuthMessage(message) { authMessage.textContent = message; }
+    function getClient() {
+      if (SUPABASE_URL.includes('YOUR_') || SUPABASE_PUBLISHABLE_KEY.includes('YOUR_')) {
+        setAuthMessage('The Supabase project details have not been added yet. Follow the setup guide in README.md.');
+        return null;
+      }
+      if (!supabaseClient) supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      return supabaseClient;
+    }
+    function safeFileName(name) {
+      return name.toLowerCase().replace(/[^a-z0-9.-]/g, '-').replace(/-+/g, '-');
+    }
+    async function refreshGallery() {
+      if (!supabaseClient) return;
+      showGalleryMessage('Loading your shared memories…');
+      const { data: files, error } = await supabaseClient.storage.from(BUCKET).list('', {
+        limit: 100, sortBy: { column: 'created_at', order: 'desc' }
+      });
+      if (error) { showGalleryMessage('Could not load photos: ' + error.message); return; }
+      const images = (files || []).filter(file => file.name && !file.name.startsWith('.'));
+      if (!images.length) { showGalleryMessage('🌷 Your shared gallery is waiting for its first memories.'); return; }
+      photoGallery.innerHTML = '';
+      for (const file of images) {
+        const path = file.name;
+        const { data: signed, error: signError } = await supabaseClient.storage.from(BUCKET).createSignedUrl(path, 3600);
+        if (signError || !signed?.signedUrl) continue;
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        const img = document.createElement('img');
+        img.src = signed.signedUrl;
+        img.alt = 'Shared gallery photo';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Delete photo');
+        remove.textContent = '×';
+        remove.addEventListener('click', async () => {
+          if (!confirm('Delete this photo from the shared gallery for both of you?')) return;
+          const { error: deleteError } = await supabaseClient.storage.from(BUCKET).remove([path]);
+          if (deleteError) alert('Could not delete photo: ' + deleteError.message);
+          else refreshGallery();
+        });
+        card.append(img, remove);
+        photoGallery.appendChild(card);
+      }
+      if (!photoGallery.children.length) showGalleryMessage('No photos could be displayed. Please refresh and try again.');
+    }
+    async function updateAuthUI(session) {
+      const signedIn = !!session;
+      authPanel.style.display = signedIn ? 'none' : 'block';
+      signedInPanel.style.display = signedIn ? 'block' : 'none';
+      if (signedIn) {
+        document.getElementById('signedInEmail').textContent = session.user.email || 'Signed in';
+        setAuthMessage('');
+        await refreshGallery();
+      } else {
+        showGalleryMessage('🔒 Sign in to see the shared photos.');
+      }
+    }
+    signInBtn.addEventListener('click', async () => {
+      const client = getClient(); if (!client) return;
+      setAuthMessage('Signing in…');
+      const { error } = await client.auth.signInWithPassword({
+        email: document.getElementById('galleryEmail').value.trim(),
+        password: document.getElementById('galleryPassword').value
+      });
+      setAuthMessage(error ? error.message : 'Signed in successfully.');
+    });
+    signUpBtn.addEventListener('click', async () => {
+      const client = getClient(); if (!client) return;
+      setAuthMessage('Creating account…');
+      const { data, error } = await client.auth.signUp({
+        email: document.getElementById('galleryEmail').value.trim(),
+        password: document.getElementById('galleryPassword').value
+      });
+      if (error) setAuthMessage(error.message);
+      else setAuthMessage(data.session ? 'Account created. You are signed in.' : 'Account created. Check your email to confirm, then sign in.');
+    });
+    signOutBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return;
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) alert(error.message);
+    });
+    photoInput.addEventListener('change', async (event) => {
+      if (!supabaseClient) return;
+      const files = Array.from(event.target.files || []);
+      uploadMessage.textContent = 'Uploading…';
+      for (const file of files) {
+        if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+          uploadMessage.textContent = 'Please choose JPG, PNG, WEBP or GIF images.';
+          continue;
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          uploadMessage.textContent = file.name + ' is larger than 8 MB. Choose a smaller image.';
+          continue;
+        }
+        const path = crypto.randomUUID() + '-' + safeFileName(file.name);
+        const { error } = await supabaseClient.storage.from(BUCKET).upload(path, file, {
+          cacheControl: '3600', upsert: false, contentType: file.type
+        });
+        if (error) {
+          uploadMessage.textContent = 'Upload failed: ' + error.message;
+          event.target.value = '';
+          return;
+        }
+      }
+      uploadMessage.textContent = 'Your pictures are now in the shared gallery. ♡';
+      event.target.value = '';
+      await refreshGallery();
+    });
+
+    (async () => {
+      const client = getClient();
+      if (!client) return;
+      const { data: { session } } = await client.auth.getSession();
+      await updateAuthUI(session);
+      client.auth.onAuthStateChange((_event, session) => {
+        updateAuthUI(session);
+      });
+    })();
+
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      document.getElementById('hiddenNote').classList.toggle('show');
+      document.getElementById('surpriseBtn').textContent =
+        document.getElementById('hiddenNote').classList.contains('show') ? 'A little more warmth ♡' : 'Open your little surprise ♡';
+    });
+  </script>
+</body>
+</html>
