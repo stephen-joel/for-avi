@@ -161,7 +161,7 @@ async function loadPhotos(){
 }
 function renderPhotos(){
   $("photoGrid").innerHTML="";
-  if(!photos.length){$("photoGrid").innerHTML='<div class="tile"><h3>First memory goes here 🌷</h3><p>Add a photo whenever you're ready.</p></div>';return;}
+  if(!photos.length){$("photoGrid").innerHTML='<div class="tile"><h3>First memory goes here 🌷</h3><p>Add a photo whenever you are ready.</p></div>';return;}
   photos.forEach(f=>{const el=document.createElement("div");el.className="photo";el.innerHTML=`<img loading="lazy" alt="A shared memory" src="${f.url}"><div class="caption"></div>`;el.querySelector(".caption").textContent=f.name; $("photoGrid").appendChild(el);});
 }
 $("photoFiles").addEventListener("change",async e=>{
