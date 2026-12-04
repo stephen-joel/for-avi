@@ -1,59 +1,52 @@
-# A Little Something for Avi ♡
+# A Little Space for Avi — version 2
 
-A responsive static website with a private, shared photo gallery powered by Supabase.
+This version has five sections: Home, Memories, Little Messages, Music, and About This Little Space.
 
-## Important security notes
-- The gallery uses a **private** Supabase Storage bucket.
-- Only the two email addresses explicitly allowed in `supabase-setup.sql` can list, upload or delete photos.
-- Images are displayed through short-lived signed URLs.
-- The website uses only the Supabase project URL and publishable key. **Never put a Supabase secret/service_role key in frontend code.**
-- Anyone can see the non-private parts of the website, but the gallery requires an approved account.
+## Important security design
 
-## Supabase setup
+The site uses one shared secret code (not two user accounts). The code is checked by a Supabase Edge Function. The service-role key stays on Supabase and must NEVER be placed in `index.html` or GitHub.
 
-### 1. Create a project
-1. Visit https://supabase.com and sign in.
-2. Create a new project and choose a strong database password.
-3. Once it is ready, open **Project Settings → API** (or **API Keys**).
-4. Copy the **Project URL** and the **publishable key** (or legacy `anon` key). Do not copy a `service_role` or secret key.
+The browser remembers the code in local storage after successful verification. Anyone using a device where the code has been remembered can open the site until they press **Lock this space** or clear that browser's site data.
 
-### 2. Configure the two approved email addresses
-1. Open `supabase-setup.sql`.
-2. Replace `YOUR_EMAIL@example.com` with your email address.
-3. Replace `AVI_EMAIL@example.com` with Avi's email address.
-4. Keep these addresses private; they are used to restrict gallery access.
-5. In Supabase, open **SQL Editor → New query**, paste the edited SQL, and click **Run**.
+## 1. Supabase setup
 
-### 3. Create the two accounts
-1. In Supabase, open **Authentication → Providers → Email** and make sure Email is enabled.
-2. In **Authentication → URL Configuration**, add your final GitHub Pages website URL to the allowed redirect URLs.
-3. Open the website, enter your approved email and a strong password, then click **Create account**.
-4. Repeat for Avi's approved email on her device.
-5. If email confirmation is enabled, each person must confirm their email before signing in.
+1. In Supabase, open **SQL Editor → New query**.
+2. Paste and run `supabase-setup.sql`.
+3. Create a Supabase Edge Function named `avi-gateway`.
+4. Put `supabase/functions/avi-gateway/index.ts` into that function.
+5. In the project, add the function configuration from `supabase/config.toml` (or set `verify_jwt = false` for `avi-gateway`).
+6. Set these Edge Function secrets:
+   - `SHARED_ACCESS_CODE` = the secret code you choose and share only with Avi.
+   - `SUPABASE_URL` = your project URL.
+   - `SUPABASE_SERVICE_ROLE_KEY` = your service-role key (Edge Function secret only; never expose it in the website).
+7. Deploy the function.
 
-Do not share passwords with each other or send them to anyone. Each person should create their own account.
+You can deploy from the Supabase Dashboard's Edge Functions editor or with the Supabase CLI. Do not put the service-role key in GitHub.
 
-### 4. Connect the website
-Open `index.html` and find:
-```js
-const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
-```
-Replace those placeholders with the Project URL and publishable key from your Supabase dashboard. These are intended for browser use; access is restricted by the Storage policies you created.
+## 2. Website configuration
 
-### 5. Publish to GitHub Pages
-Upload these files to the root of your GitHub repository:
-- `index.html`
-- `README.md`
-- `supabase-setup.sql`
+Open `index.html` in GitHub and replace:
+- `PASTE_YOUR_SUPABASE_PROJECT_URL`
+- `PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY`
 
-Then open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save.
+Use the Project URL and the **publishable** key. Never use the service-role/secret key here.
 
-### 6. Test privacy
-- Sign in with one of the two approved accounts: gallery should load.
-- Sign in with any other email: the gallery should not be able to list or upload photos.
-- Test upload and delete from both approved accounts.
-- Keep the bucket private.
+Commit the change. GitHub Pages will publish it.
 
-## Gallery limits
-The SQL config limits each image to 8 MB and accepts JPG, PNG, WEBP and GIF. The website allows multiple images. The free Supabase plan has storage and bandwidth quotas, so check the current plan limits in your dashboard.
+## 3. Storage
+
+The SQL creates two private buckets:
+- `avi-private-gallery` for images
+- `avi-private-music` for audio
+
+Both have a 25 MB per-file limit. The Edge Function creates short-lived upload/download links after checking the shared code.
+
+## 4. Browser music behaviour
+
+Browsers generally block autoplay with sound until a visitor interacts with the page. This site attempts to start the selected song after a user interaction on Home. The Music page lets either person upload audio files and select songs. Playback can continue between the site's sections while the page remains open.
+
+## 5. Notes
+
+- This shared-code design is more private than an unlisted link, but it is not a replacement for individual user accounts or a high-security system. Anyone who knows the shared code can access the space.
+- The browser stores the code locally for convenience. Use **Lock this space** on shared/public devices.
+- Photo and audio uploads are limited to 25 MB each.
