@@ -111,7 +111,7 @@ input,textarea{width:100%;padding:15px 16px;border:1px solid var(--line);border-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://scmnanxzgjvijexhsxhk.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjbW5hbnh6Z2p2aWpleGhzeGhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMzE3NTMsImV4cCI6MjExMTkwNzc1M30.KnfbjML9ZoL3NDyGi194O6-w4E6sxvm7cIGubwiuC8E";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjbW5hbnh6Z2p2aXpleGhzeGhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMzE3NTMsImV4cCI6MjExMTkwNzc1M30.KnfbjML9ZoL3NDyGi194O6-w4E6sxvm7cIGubwiuC8E";
 const FUNCTION_NAME = "avi-gateway";
 const PHOTO_BUCKET = "avi-private-gallery";
 const MUSIC_BUCKET = "avi-private-music";
@@ -153,15 +153,21 @@ function navigate(page){
   if(page==="home") startMusicOnInteraction();
 }
 $("enterHome").addEventListener("click",()=>{startMusicOnInteraction();navigate("memories");});
-function startMusicOnInteraction(){
-  if(!currentSong) return;
 
-  if(!$("audioPlayer").src){
+// Start the default track after the visitor's first permitted interaction.
+["pointerdown", "keydown", "touchstart"].forEach(eventName => {
+  document.addEventListener(eventName, startMusicOnInteraction, {once: true, passive: true});
+});
+function startMusicOnInteraction(){
+  if (!currentSong) return;
+  const player = $("audioPlayer");
+  if (!player.src) {
+    // The first user gesture is allowed to initiate playback in most browsers.
     playSong(currentSong);
-  } else if($("audioPlayer").paused){
-    $("audioPlayer").play().then(updatePlayButton).catch(()=>{});
+  } else if (player.paused) {
+    player.play().then(updatePlayButton).catch(() => {});
   }
-  }
+}
 async function loadAll(){await Promise.all([loadPhotos(),loadContent(),loadSongs()]);}
 async function loadPhotos(){
   try{const d=await api("list",{bucket:PHOTO_BUCKET});photos=d.files||[];renderPhotos();}
@@ -181,21 +187,7 @@ $("photoFiles").addEventListener("change",async e=>{
 async function loadContent(){try{const d=await api("get-content");content=d.content||{messages:[]};renderMessages();}catch(e){status("messageStatus",e.message);}}
 function renderMessages(){
   $("messageList").innerHTML="";
-  async function loadSongs(){
-  try{
-    const d=await api("list",{bucket:MUSIC_BUCKET});
-    songs=d.files||[];
-
-    currentSong = songs.find(s =>
-      s.name.toLowerCase().includes("love you from a distance")
-    ) || null;
-
-    renderSongs();
-  }
-  catch(e){
-    status("musicStatus",e.message);
-  }
-  }
+  (content.messages||[]).slice().reverse().forEach(m=>{const el=document.createElement("div");el.className="note";const body=document.createElement("div");body.textContent=m.text;const meta=document.createElement("small");meta.textContent=(m.by||"A little note")+" · "+new Date(m.at).toLocaleString();el.append(body,meta);$("messageList").appendChild(el);});
 }
 $("postMessage").addEventListener("click",async()=>{
   const text=$("messageText").value.trim();if(!text)return status("messageStatus","Write a little message first.");
@@ -204,8 +196,23 @@ $("postMessage").addEventListener("click",async()=>{
   catch(e){content.messages.pop();status("messageStatus",e.message);}
 });
 async function loadSongs(){
-  try{const d=await api("list",{bucket:MUSIC_BUCKET});songs=d.files||[];renderSongs();}
-  catch(e){status("musicStatus",e.message);}
+  try{
+    const d = await api("list", {bucket: MUSIC_BUCKET});
+    songs = d.files || [];
+
+    // Prefer Ashley Kutcher's "Love You From A Distance" as the default track.
+    currentSong = songs.find(s =>
+      s.name.toLowerCase().includes("love you from a distance")
+    ) || songs[0] || null;
+
+    if (currentSong) {
+      $("nowTitle").textContent = currentSong.name;
+      $("nowSubtitle").textContent = "Default song · tap anywhere to start";
+    }
+    renderSongs();
+  } catch(e) {
+    status("musicStatus", e.message);
+  }
 }
 function renderSongs(){
   $("trackList").innerHTML="";
