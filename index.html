@@ -153,7 +153,15 @@ function navigate(page){
   if(page==="home") startMusicOnInteraction();
 }
 $("enterHome").addEventListener("click",()=>{startMusicOnInteraction();navigate("memories");});
-function startMusicOnInteraction(){if(currentSong && $("audioPlayer").paused){$("audioPlayer").play().then(updatePlayButton).catch(()=>{});}}
+function startMusicOnInteraction(){
+  if(!currentSong) return;
+
+  if(!$("audioPlayer").src){
+    playSong(currentSong);
+  } else if($("audioPlayer").paused){
+    $("audioPlayer").play().then(updatePlayButton).catch(()=>{});
+  }
+  }
 async function loadAll(){await Promise.all([loadPhotos(),loadContent(),loadSongs()]);}
 async function loadPhotos(){
   try{const d=await api("list",{bucket:PHOTO_BUCKET});photos=d.files||[];renderPhotos();}
@@ -173,7 +181,21 @@ $("photoFiles").addEventListener("change",async e=>{
 async function loadContent(){try{const d=await api("get-content");content=d.content||{messages:[]};renderMessages();}catch(e){status("messageStatus",e.message);}}
 function renderMessages(){
   $("messageList").innerHTML="";
-  (content.messages||[]).slice().reverse().forEach(m=>{const el=document.createElement("div");el.className="note";const body=document.createElement("div");body.textContent=m.text;const meta=document.createElement("small");meta.textContent=(m.by||"A little note")+" · "+new Date(m.at).toLocaleString();el.append(body,meta);$("messageList").appendChild(el);});
+  async function loadSongs(){
+  try{
+    const d=await api("list",{bucket:MUSIC_BUCKET});
+    songs=d.files||[];
+
+    currentSong = songs.find(s =>
+      s.name.toLowerCase().includes("love you from a distance")
+    ) || null;
+
+    renderSongs();
+  }
+  catch(e){
+    status("musicStatus",e.message);
+  }
+  }
 }
 $("postMessage").addEventListener("click",async()=>{
   const text=$("messageText").value.trim();if(!text)return status("messageStatus","Write a little message first.");
