@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "334247546096",
+    "project_id": "ahvi-little-space",
+    "storage_bucket": "ahvi-little-space.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:334247546096:android:4391e9132945f648258635",
+        "android_client_info": {
+          "package_name": "com.ahvi.littlespace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBigl6iWdfenVHxOQMdliegNWu_n4u7RS4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
