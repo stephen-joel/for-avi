@@ -34,6 +34,52 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Add Firebase configuration
+        run: |
+          mkdir -p android/app
+          cp google-services.json android/app/google-services.json
+
+      - name: Configure Firebase Gradle plugin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("android/build.gradle")
+          app = Path("android/app/build.gradle")
+
+          root_text = root.read_text()
+          if "com.google.gms:google-services" not in root_text:
+              root_text, count = re.subn(
+                  r"(dependencies\s*\{)",
+                  r"\1\n        classpath 'com.google.gms:google-services:4.4.2'",
+                  root_text,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit("Could not find root Gradle dependencies block")
+              root.write_text(root_text)
+
+          app_text = app.read_text()
+          if "com.google.gms.google-services" not in app_text:
+              if re.search(r"plugins\s*\{", app_text):
+                  app_text = re.sub(
+                      r"(plugins\s*\{)",
+                      r"\1\n    id 'com.google.gms.google-services'",
+                      app_text,
+                      count=1
+                  )
+              elif "apply plugin: 'com.android.application'" in app_text:
+                  app_text = app_text.replace(
+                      "apply plugin: 'com.android.application'",
+                      "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'",
+                      1
+                  )
+              else:
+                  raise SystemExit("Could not find Android application plugin")
+              app.write_text(app_text)
+          PY
+
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
