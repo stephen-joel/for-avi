@@ -1,0 +1,42 @@
+/* Ahvi Little Space — word-only launch animation
+   Burgundy background, soft rose lettering, slow handwritten-style reveal. */
+#ahvi-launch {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: grid;
+  place-items: center;
+  background: #26000c;
+  opacity: 1;
+  visibility: visible;
+}
+
+#ahvi-launch .ahvi-word {
+  color: #ef9ab5;
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: clamp(76px, 20vw, 132px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-shadow: 0 0 2px rgba(239, 154, 181, 0.12);
+  clip-path: inset(0 100% 0 0);
+  animation: ahvi-write 5s cubic-bezier(.35,.05,.2,1) forwards;
+}
+
+#ahvi-launch.ahvi-leave {
+  animation: ahvi-fade-out 650ms ease forwards;
+}
+
+@keyframes ahvi-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes ahvi-fade-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ahvi-launch .ahvi-word { animation-duration: 1ms; }
+  #ahvi-launch.ahvi-leave { animation-duration: 1ms; }
+}
