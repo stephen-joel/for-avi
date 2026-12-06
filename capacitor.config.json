@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.ahvi.littlespace",
+  "appName": "Ahvi Little Space",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
