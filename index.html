@@ -235,5 +235,6 @@ $("playPause").addEventListener("click",()=>{if(!$("audioPlayer").src&&songs[0])
 $("audioPlayer").addEventListener("play",updatePlayButton);$("audioPlayer").addEventListener("pause",updatePlayButton);
 $("lockSpace").addEventListener("click",()=>{localStorage.removeItem("avi_shared_code");accessCode="";$("app").classList.add("hidden");$("gate").classList.remove("hidden");$("accessCode").value="";});
 </script>
+  <script src="ahvi-launch.js"></script>
 </body>
 </html>
