@@ -75,6 +75,7 @@ input,textarea{width:100%;padding:15px 16px;border:1px solid var(--line);border-
     </section>
     <section id="memories" class="page">
       <div class="page-head"><div class="eyebrow">little moments, kept close</div><h2>Our Memories ♡</h2><p>A little gallery of the moments we want to keep forever.</p></div>
+      <div class="memories-profile"><div class="profile-avatar">♡</div><div class="profile-copy"><strong>Our little memories</strong><span>Photos we want to keep close · Tap any photo to see it in full</span></div></div>
       <div class="panel">
         <div class="memory-tabs" role="tablist" aria-label="Memory type">
           <button class="memory-tab active" type="button" data-memory-tab="photos">♡ Photos</button>
@@ -126,6 +127,7 @@ input,textarea{width:100%;padding:15px 16px;border:1px solid var(--line);border-
   </main>
   <div class="footer">A little space for lovely little things · <button id="lockSpace" class="btn secondary" style="padding:7px 12px">Lock this space</button></div>
 </div>
+<div id="photoLightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full size memory"><button class="lightbox-close" id="closeLightbox" aria-label="Close">×</button><img id="lightboxImage" alt="Full size shared memory"><div id="lightboxCaption" class="lightbox-caption"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://scmnanxzgjvijexhsxhk.supabase.co";
@@ -200,14 +202,29 @@ async function loadPhotos(){
 function isVideoFile(file){
   return (file.contentType||"").startsWith("video/") || /\\.(mp4|webm|mov|m4v|3gp|mkv)$/i.test(file.name||"");
 }
+function openPhoto(photo){
+  $("lightboxImage").src=photo.url;
+  $("lightboxCaption").textContent=photo.name||"A little memory ♡";
+  $("photoLightbox").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closePhoto(){
+  $("photoLightbox").classList.remove("open");
+  $("lightboxImage").src="";
+  document.body.style.overflow="";
+}
+$("closeLightbox").addEventListener("click",closePhoto);
+$("photoLightbox").addEventListener("click",e=>{if(e.target.id==="photoLightbox")closePhoto();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhoto();});
 function renderPhotos(){
   $("photoGrid").innerHTML="";
   if(!photos.length){$("photoGrid").innerHTML='<div class="empty-memory">Your first photo goes here 🌷<br><small>Add a little moment whenever you are ready.</small></div>';return;}
   photos.forEach(f=>{
-    const el=document.createElement("div");el.className="photo";
+    const el=document.createElement("button");el.type="button";el.className="photo";
+    el.setAttribute("aria-label","Open full-size photo: "+f.name);
     const img=document.createElement("img");img.loading="lazy";img.alt="A shared memory";img.src=f.url;
-    const cap=document.createElement("div");cap.className="caption";cap.textContent=f.name;
-    el.append(img,cap);$("photoGrid").appendChild(el);
+    const cap=document.createElement("span");cap.className="caption";cap.textContent=f.name;
+    el.append(img,cap);el.addEventListener("click",()=>openPhoto(f));$("photoGrid").appendChild(el);
   });
 }
 function renderVideos(){
