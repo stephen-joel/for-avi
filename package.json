@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html ahvi-launch.css ahvi-launch.js soft-romantic.css purple-fantasy-wallpaper.jpg www/"
+    "build:web": "mkdir -p www && cp index.html ahvi-launch.css ahvi-launch.js purple-fantasy-wallpaper.jpg www/"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.1",
