@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
         if (signError) throw signError;
 
-        files.push({ name: item.name, url: signed.signedUrl });
+        files.push({ name: item.name, url: signed.signedUrl, contentType: item.metadata?.mimetype || "" });
       }
 
       return json({ files });
