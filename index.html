@@ -26,6 +26,7 @@ input,textarea{width:100%;padding:15px 16px;border:1px solid var(--line);border-
 @media(max-width:700px){.top{display:block;text-align:center}.brand{margin-bottom:13px}nav{gap:2px}nav button{padding:9px 10px;font-size:12px}#app{padding:12px 14px 45px}.panel{padding:18px}}
 </style>
   <link rel="stylesheet" href="ahvi-launch.css">
+  <link rel="stylesheet" href="soft-romantic.css">
 </head>
 <body>
 <section id="gate">
@@ -62,20 +63,36 @@ input,textarea{width:100%;padding:15px 16px;border:1px solid var(--line);border-
         <button class="btn" id="enterHome">Come on in ✨</button>
         <p class="small" style="margin-top:18px">A place to keep the lovely little things.</p>
       </div>
-      <div class="grid" style="margin-top:20px">
-        <div class="tile"><h3>Memories 📷</h3><p>Keep favourite moments close, one photo at a time.</p></div>
-        <div class="tile"><h3>Little Messages 💌</h3><p>Leave a thought, a reminder or a smile for later.</p></div>
-        <div class="tile"><h3>Music 🎶</h3><p>Choose the songs that belong in this little space.</p></div>
+      <div class="feed-heading"><h2>Little moments feed</h2><span>just us ♡</span></div>
+      <div class="feed-card">
+        <div class="feed-avatar">A♡</div>
+        <div><strong>Ahvi Little Space</strong><small>A private place for our favourite things</small></div>
+      </div>
+      <div class="feed-actions">
+        <button class="btn secondary" type="button" data-open-page="memories">♡ View memories</button>
+        <button class="btn secondary" type="button" data-open-page="messages">✉ Leave a note</button>
       </div>
     </section>
     <section id="memories" class="page">
-      <div class="page-head"><div class="eyebrow">little moments, kept close</div><h2>Memories</h2><p>A shared gallery for the pictures you want to keep here.</p></div>
+      <div class="page-head"><div class="eyebrow">little moments, kept close</div><h2>Our Memories ♡</h2><p>A little gallery of the moments we want to keep forever.</p></div>
       <div class="panel">
-        <div class="toolbar"><input id="photoCaption" placeholder="Add a short caption (optional)"><label class="btn secondary" for="photoFiles">＋ Add photos</label><input id="photoFiles" type="file" accept="image/*" multiple hidden></div>
-        <div class="small">Photos up to 25 MB each. Uploads are private to this shared space.</div>
-        <div id="photoStatus" class="status"></div>
+        <div class="memory-tabs" role="tablist" aria-label="Memory type">
+          <button class="memory-tab active" type="button" data-memory-tab="photos">♡ Photos</button>
+          <button class="memory-tab" type="button" data-memory-tab="videos">▶ Videos</button>
+        </div>
+        <div id="photoTools">
+          <div class="toolbar"><input id="photoCaption" placeholder="Add a short caption (optional)"><label class="btn secondary" for="photoFiles">＋ Add photos</label><input id="photoFiles" type="file" accept="image/*" multiple hidden></div>
+          <div class="small">Photos up to 25 MB each. Your shared gallery is private.</div>
+          <div id="photoStatus" class="status"></div>
+          <div id="photoGrid" class="grid"></div>
+        </div>
+        <div id="videoTools" class="hidden">
+          <div class="toolbar"><label class="btn secondary" for="videoFiles">＋ Add videos</label><input id="videoFiles" type="file" accept="video/*" multiple hidden></div>
+          <div class="small">Videos are kept in the same private gallery. Current upload limit: 25 MB per file.</div>
+          <div id="videoStatus" class="status"></div>
+          <div id="videoGrid" class="video-grid"></div>
+        </div>
       </div>
-      <div id="photoGrid" class="grid"></div>
     </section>
     <section id="messages" class="page">
       <div class="page-head"><div class="eyebrow">words to find later</div><h2>Little Messages</h2><p>Leave a note here. The other person can find it whenever they visit.</p></div>
@@ -171,19 +188,64 @@ function startMusicOnInteraction(){
 }
 async function loadAll(){await Promise.all([loadPhotos(),loadContent(),loadSongs()]);}
 async function loadPhotos(){
-  try{const d=await api("list",{bucket:PHOTO_BUCKET});photos=d.files||[];renderPhotos();}
-  catch(e){status("photoStatus",e.message);}
+  try{
+    const d=await api("list",{bucket:PHOTO_BUCKET});
+    const all=d.files||[];
+    videos=all.filter(f=>isVideoFile(f));
+    photos=all.filter(f=>!isVideoFile(f));
+    renderPhotos();
+    renderVideos();
+  }catch(e){status("photoStatus",e.message);status("videoStatus",e.message);}
+}
+function isVideoFile(file){
+  return (file.contentType||"").startsWith("video/") || /\\.(mp4|webm|mov|m4v|3gp|mkv)$/i.test(file.name||"");
 }
 function renderPhotos(){
   $("photoGrid").innerHTML="";
-  if(!photos.length){$("photoGrid").innerHTML='<div class="tile"><h3>First memory goes here 🌷</h3><p>Add a photo whenever you are ready.</p></div>';return;}
-  photos.forEach(f=>{const el=document.createElement("div");el.className="photo";el.innerHTML=`<img loading="lazy" alt="A shared memory" src="${f.url}"><div class="caption"></div>`;el.querySelector(".caption").textContent=f.name; $("photoGrid").appendChild(el);});
+  if(!photos.length){$("photoGrid").innerHTML='<div class="empty-memory">Your first photo goes here 🌷<br><small>Add a little moment whenever you are ready.</small></div>';return;}
+  photos.forEach(f=>{
+    const el=document.createElement("div");el.className="photo";
+    const img=document.createElement("img");img.loading="lazy";img.alt="A shared memory";img.src=f.url;
+    const cap=document.createElement("div");cap.className="caption";cap.textContent=f.name;
+    el.append(img,cap);$("photoGrid").appendChild(el);
+  });
 }
+function renderVideos(){
+  $("videoGrid").innerHTML="";
+  if(!videos.length){$("videoGrid").innerHTML='<div class="empty-memory">Our little movie collection starts here 🎬<br><small>Add a video to keep a moving memory.</small></div>';return;}
+  videos.forEach(f=>{
+    const el=document.createElement("div");el.className="video-card";
+    const player=document.createElement("video");player.src=f.url;player.controls=true;player.playsInline=true;player.preload="metadata";
+    const cap=document.createElement("div");cap.className="caption";cap.textContent=f.name;
+    el.append(player,cap);$("videoGrid").appendChild(el);
+  });
+}
+document.querySelectorAll("[data-memory-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+  const videosTab=btn.dataset.memoryTab==="videos";
+  document.querySelectorAll("[data-memory-tab]").forEach(b=>b.classList.toggle("active",b===btn));
+  $("photoTools").classList.toggle("hidden",videosTab);
+  $("videoTools").classList.toggle("hidden",!videosTab);
+}));
+document.querySelectorAll("[data-open-page]").forEach(btn=>btn.addEventListener("click",()=>navigate(btn.dataset.openPage)));
 $("photoFiles").addEventListener("change",async e=>{
   const files=[...e.target.files];for(const file of files){if(file.size>MAX_FILE){status("photoStatus",file.name+" is larger than 25 MB.");continue;}
     try{status("photoStatus","Uploading "+file.name+"…");const ticket=await api("upload-ticket",{bucket:PHOTO_BUCKET,name:file.name,contentType:file.type||"application/octet-stream"});const {error:uploadError}=await storageClient.storage.from(PHOTO_BUCKET).uploadToSignedUrl(ticket.path,ticket.token,file,{contentType:file.type||"application/octet-stream"});if(uploadError)throw uploadError;}
     catch(err){status("photoStatus",err.message);}
   }e.target.value="";await loadPhotos();status("photoStatus","Your photos are in Memories. ♡");
+});
+$("videoFiles").addEventListener("change",async e=>{
+  const files=[...e.target.files];
+  for(const file of files){
+    if(!file.type.startsWith("video/")){status("videoStatus",file.name+" is not a video file.");continue;}
+    if(file.size>MAX_FILE){status("videoStatus",file.name+" is larger than 25 MB.");continue;}
+    try{
+      status("videoStatus","Uploading "+file.name+"…");
+      const ticket=await api("upload-ticket",{bucket:PHOTO_BUCKET,name:file.name,contentType:file.type});
+      const {error:uploadError}=await storageClient.storage.from(PHOTO_BUCKET).uploadToSignedUrl(ticket.path,ticket.token,file,{contentType:file.type});
+      if(uploadError)throw uploadError;
+    }catch(err){status("videoStatus",err.message);}
+  }
+  e.target.value="";await loadPhotos();status("videoStatus","Your videos are in Memories. ♡");
 });
 async function loadContent(){try{const d=await api("get-content");content=d.content||{messages:[]};renderMessages();}catch(e){status("messageStatus",e.message);}}
 function renderMessages(){
