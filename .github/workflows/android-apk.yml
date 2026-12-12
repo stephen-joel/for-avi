@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Get website files
@@ -28,11 +30,29 @@ jobs:
       - name: Prepare website
         run: npm run build:web
 
+      - name: Stamp build number and repository into the app
+        run: |
+          sed -i "s/__BUILD__/${{ github.run_number }}/; s#__GITHUB_REPO__#${{ github.repository }}#" www/index.html
+          grep -n "APP_BUILD =\|UPDATE_REPO =" www/index.html
+
       - name: Generate Android project
         run: npx cap add android
 
       - name: Sync Android project
         run: npx cap sync android
+
+      - name: Allow notifications on Android 13+
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          t = p.read_text()
+          perm = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+          if "POST_NOTIFICATIONS" not in t:
+              t = t.replace("</manifest>", "    " + perm + "\n</manifest>")
+              p.write_text(t)
+          print("POST_NOTIFICATIONS present:", "POST_NOTIFICATIONS" in p.read_text())
+          PY
 
       - name: Generate Ahvi app icons
         run: |
@@ -132,6 +152,23 @@ jobs:
               app.write_text(app_text)
           PY
 
+      - name: Use the permanent signing key (so new versions install over old ones)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Using the saved signing key."
+          else
+            echo "::warning::ANDROID_DEBUG_KEYSTORE_B64 secret not set - this build gets a random key and cannot update over a previous install."
+          fi
+
+      - name: Set version number
+        run: |
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
@@ -142,4 +179,14 @@ jobs:
           name: ahvi-little-space-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-          
+
+      - name: Publish release (this is what the in-app update notice reads)
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ahvi-little-space.apk
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Ahvi Little Space build ${{ github.run_number }}
+          body: A new version of Ahvi Little Space. Open the app and tap Update, or download ahvi-little-space.apk and install it.
+          files: ahvi-little-space.apk
